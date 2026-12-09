@@ -1,6 +1,7 @@
 import { cors } from "@elysiajs/cors";
 import { Elysia, t } from "elysia";
 import { SQL } from "bun";
+import { health } from './healthCheck';
 
 type Product = { id: number; name: string; cost: number };
 
@@ -32,7 +33,7 @@ const ProductBody = t.Object({ name: t.String(), cost: t.Integer() });
 // Elysia's response pipeline silently drops the cors() plugin's headers when a
 // handler returns one directly (same-origin prod, behind Caddy, never notices).
 // Spread into a plain array/object before returning.
-const app = new Elysia({ prefix: "/api/product" })
+const products = new Elysia({ prefix: "/api/product" })
   .use(cors())
   .get("/", async () => [...(await sql<Product[]>`SELECT id, name, cost FROM product ORDER BY id`)])
   .post(
@@ -61,7 +62,14 @@ const app = new Elysia({ prefix: "/api/product" })
       return { message: "Product was deleted permanently from DB." };
     },
     { params: t.Object({ id: t.Numeric() }) },
-  )
-  .listen({ hostname: "0.0.0.0", port: Number(process.env.PORT ?? 3001) });
+    );
+
+const app = new Elysia()
+    .use(health)
+    .use(products)
+    .listen({
+        hostname: "0.0.0.0",
+        port: Number(process.env.PORT ?? 3001)
+    });
 
 console.log(`Server running on http://${app.server?.hostname}:${app.server?.port}`);

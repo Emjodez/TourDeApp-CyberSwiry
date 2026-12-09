@@ -6,6 +6,7 @@ export interface Product {
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001/api";
 
+
 export async function getProducts(): Promise<Product[]> {
   const res = await fetch(`${API_URL}/product`);
   return res.json();
