@@ -37,20 +37,6 @@ export default function App() {
   }
 
   return (
-    <div>
-      <h1>School buffet</h1>
-
-      <ProductForm
-        onSubmit={editingProduct ? (p) => handleUpdate(editingProduct.id, p) : handleCreate}
-        initial={editingProduct}
-        onCancel={editingProduct ? () => setEditingProduct(null) : null}
-      />
-
-      <ProductTable
-        products={products}
-        onEdit={setEditingProduct}
-        onDelete={handleDelete}
-      />
-    </div>
+      <p>Think different Academy</p>
   );
 }
