@@ -11,18 +11,35 @@ const sql = new SQL(process.env.DATABASE_URL!, { allowPublicKeyRetrieval: true }
 
 // The database may still be starting up (no startup order on Tour de Cloud), so retry.
 for (let attempt = 1; ; attempt++) {
-  try {
-    await sql`CREATE TABLE IF NOT EXISTS product (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      name VARCHAR(100) NOT NULL,
-      cost INT NOT NULL
-    )`;
-    break;
-  } catch (error) {
-    if (attempt === 60) throw error;
-    console.log("Waiting for database...");
-    await Bun.sleep(1000);
-  }
+    try {
+        await sql`CREATE TABLE IF NOT EXISTS product (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(100) NOT NULL,
+            cost INT NOT NULL
+        )`;
+
+        await sql`CREATE TABLE IF NOT EXISTS teamMembers (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            teamName VARCHAR(100) NOT NULL DEFAULT 'Cyber świry',
+            memberName VARCHAR(100) NOT NULL,
+            UNIQUE (teamName, memberName)
+        ) DEFAULT CHARSET=utf8mb4`;
+
+        await sql`INSERT IGNORE INTO teamMembers (teamName, memberName)
+            VALUES
+                ('Cyber świry', 'Michał'),
+                ('Cyber świry', 'Maksymilian'),
+                ('Cyber świry', 'Antoni')
+        `;
+
+        break;
+
+    } catch (error) {
+        if (attempt === 180) throw error;
+
+        console.error("Waiting for database...", error);
+        await Bun.sleep(1000);
+    }
 }
 
 const ProductBody = t.Object({ name: t.String(), cost: t.Integer() });
@@ -70,6 +87,13 @@ const app = new Elysia()
     .listen({
         hostname: "0.0.0.0",
         port: Number(process.env.PORT ?? 3001)
-    });
-
+    })
+    .get('/api/v1/team', async () => {
+    return [...(await sql`
+        SELECT id, teamName, memberName
+        FROM teamMembers
+        ORDER BY id
+    `)];
+})
+  
 console.log(`Server running on http://${app.server?.hostname}:${app.server?.port}`);

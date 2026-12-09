@@ -29,6 +29,30 @@ export async function getHealth(): Promise<{ status: string }> {
 
     return res.json();
 }
+export async function getTeamName(): Promise<{ teamName: string }> {
+    const res = await fetch(`${API_URL}/v1/team`);
+
+    if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+    }
+
+    return res.json();
+}
+export interface TeamMember {
+    id: number;
+    teamName: string;
+    memberName: string;
+}
+
+export async function getTeamMembers(): Promise<TeamMember[]> {
+    const res = await fetch(`${API_URL}/v1/team`);
+
+    if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+    }
+
+    return res.json();
+}
 export async function updateProduct(id: number, product: Omit<Product, "id">): Promise<Product> {
   const res = await fetch(`${API_URL}/product/${id}`, {
     method: "PUT",
