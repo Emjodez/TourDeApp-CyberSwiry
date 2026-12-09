@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getProducts, createProduct, updateProduct, deleteProduct, Product } from "./api";
+import { getProducts, createProduct, updateProduct, deleteProduct, Product, getHealth } from "./api";
 import ProductForm from "./ProductForm";
 import ProductTable from "./ProductTable";
 
@@ -17,18 +17,16 @@ export default function App() {
   }
   async function checkHealth() {
     try {
-      const res = await fetch("http://localhost:3001/api/v1/health");
-      const data = await res.json();
-      setHealthStatus(data.status);
+        const data = await getHealth();
+        setHealthStatus(data.status);
     } catch (e) {
-      console.error("Failed to check health:", e);
-      setHealthStatus("error");
+        console.error("Failed to check health:", e);
+        setHealthStatus("error");
     }
-  }
+}
   useEffect(() => {
     loadProducts();
     checkHealth();
-
   }, []);
 
   async function handleCreate(product: Omit<Product, "id">) {

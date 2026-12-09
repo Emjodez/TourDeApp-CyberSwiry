@@ -20,7 +20,15 @@ export async function createProduct(product: Omit<Product, "id">): Promise<Produ
   });
   return res.json();
 }
+export async function getHealth(): Promise<{ status: string }> {
+    const res = await fetch(`${API_URL}/v1/health`);
 
+    if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+    }
+
+    return res.json();
+}
 export async function updateProduct(id: number, product: Omit<Product, "id">): Promise<Product> {
   const res = await fetch(`${API_URL}/product/${id}`, {
     method: "PUT",
