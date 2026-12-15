@@ -1,13 +1,11 @@
 import { cors } from "@elysiajs/cors";
 import { Elysia, t } from "elysia";
-import { SQL } from "bun";
+import { sql } from "./database/client";
+import { seedStops } from "./database/seed-stops";
+import { stopRoutes } from "./modules/stops/routes";
 import { health } from './healthCheck';
 
 type Product = { id: number; name: string; cost: number };
-
-// DATABASE_URL, e.g. mysql://tda_user:strongPassword%3F@127.0.0.1:3306/product
-// allowPublicKeyRetrieval: MySQL 8 password auth over plain TCP; safe because the DB is on the pod's localhost.
-const sql = new SQL(process.env.DATABASE_URL!, { allowPublicKeyRetrieval: true });
 
 // The database may still be starting up (no startup order on Tour de Cloud), so retry.
 for (let attempt = 1; ; attempt++) {
@@ -32,6 +30,7 @@ for (let attempt = 1; ; attempt++) {
                 ('Cyber świry', 'Antoni')
         `;
 
+        await seedStops();
         break;
 
     } catch (error) {
@@ -84,6 +83,7 @@ const products = new Elysia({ prefix: "/api/product" })
 const app = new Elysia()
     .use(health)
     .use(products)
+    .use(stopRoutes)
     .listen({
         hostname: "0.0.0.0",
         port: Number(process.env.PORT ?? 3001)
